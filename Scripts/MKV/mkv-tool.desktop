@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=MKV Tool
+Comment=Extract and combine MKV tracks interactively
+Exec=bash -c 'bash "$(dirname "$(readlink -f "%k")")/mkv-tool.sh"; exec bash'
+Terminal=true
+Icon=video-x-generic
+Categories=AudioVideo;Video;

@@ -1,0 +1,50 @@
+async function sleep(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+async function deleteAllFolders() {
+  let deleted = 0;
+
+  while (true) {
+    const dropdownBtns = document.querySelectorAll('[data-testid="dropdownActions:dropdown"]');
+
+    if (dropdownBtns.length === 0) {
+      console.log(`✅ Done! Deleted ${deleted} folders.`);
+      break;
+    }
+
+    console.log(`Found ${dropdownBtns.length} folder(s) remaining...`);
+
+    // Open the dropdown
+    dropdownBtns[0].click();
+    await sleep(700);
+
+    // Click the Delete option in the dropdown
+    const deleteMenuItem = document.querySelector('[data-testid="folders/labels:item-delete"]');
+
+    if (!deleteMenuItem) {
+      console.warn('⚠️ Could not find Delete menu item. Stopping.');
+      break;
+    }
+
+    deleteMenuItem.click();
+    await sleep(700);
+
+    // Click the confirm button (the red danger button)
+    const confirmBtn = [...document.querySelectorAll('button')]
+      .find(el => el.classList.contains('button-solid-danger') && el.textContent.trim() === 'Delete');
+
+    if (!confirmBtn) {
+      console.warn('⚠️ Could not find confirm button. Stopping.');
+      break;
+    }
+
+    confirmBtn.click();
+    await sleep(5000);
+
+    deleted++;
+    console.log(`✔ Deleted ${deleted} so far...`);
+  }
+}
+
+deleteAllFolders();

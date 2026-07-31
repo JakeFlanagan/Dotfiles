@@ -1,0 +1,50 @@
+async function sleep(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+async function deleteAllFilters() {
+  let deleted = 0;
+
+  while (true) {
+    const dropdownBtns = document.querySelectorAll('[data-testid="dropdownActions:dropdown"]');
+
+    if (dropdownBtns.length === 0) {
+      console.log(`✅ Done! Deleted ${deleted} filters.`);
+      break;
+    }
+
+    console.log(`Found ${dropdownBtns.length} filter(s) remaining...`);
+
+    // Open the dropdown
+    dropdownBtns[0].click();
+    await sleep(700);
+
+    // Find the Delete option using its specific class
+    const dropdownItems = [...document.querySelectorAll('button.dropdown-item-button')];
+    const deleteBtn = dropdownItems.find(el => el.textContent.trim() === 'Delete');
+
+    if (!deleteBtn) {
+      console.warn('⚠️ Could not find Delete in dropdown. Stopping.');
+      break;
+    }
+
+    deleteBtn.click();
+    await sleep(700);
+
+    // Confirm the modal if one appears
+    const allBtns = [...document.querySelectorAll('button')];
+    const confirmBtn = allBtns.find(el =>
+      ['delete', 'confirm', 'yes'].includes(el.textContent.trim().toLowerCase())
+    );
+    if (confirmBtn) {
+      confirmBtn.click();
+      await sleep(700);
+    }
+
+    deleted++;
+    console.log(`✔ Deleted ${deleted} so far...`);
+    await sleep(1000);
+  }
+}
+
+deleteAllFilters();
