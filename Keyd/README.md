@@ -44,9 +44,26 @@ Fixing XKB directly is possible but fiddly, gets rebuilt on `xkeyboard-config` u
 | 7 | `kp7` | `kpdot` |
 | 8 | `kp8` | `kpequal` |
 
-The shift layer is declared `[mshift:C]`, so it still behaves as Control. Ctrl+C, Ctrl+V and any in-game Ctrl binds keep working. Only these eight keys are overridden while it is held.
+The shift layer is declared `[mshift:C]` on left Ctrl, so it still behaves as Control. Ctrl+C, Ctrl+V and any in-game Ctrl binds keep working. Alt and Shift are left alone, so Shift+numpad binds work in games (this also needs the `numpad:mac` XKB option, see below). Only these eight keys are overridden while it is held.
 
 `kpcomma` does not exist on UK or US numpads, so some applications may not recognise it. `kpequal` is deliberately chosen for being real but almost never default-bound.
+
+## Mouse control for tiling
+
+With a modifier held, the wheel sends Up/Down with the same modifiers, so any desktop shortcut on those arrows works from the wheel too.
+
+| Hold | Do | Sends |
+| --- | --- | --- |
+| Ctrl | wheel | Ctrl+Up/Down |
+| Ctrl | PageUp/PageDown | Ctrl+wheel (zoom in apps) |
+| Ctrl+Shift | wheel | Ctrl+Shift+Up/Down |
+| Ctrl+Alt | wheel | Ctrl+Alt+Up/Down |
+| Ctrl+Alt | left or right drag | Super+drag |
+| Super+Shift | wheel | Super+Shift+Up/Down |
+
+KWin only accepts Super or Alt on its own as the window drag modifier, so with it set to Super, Ctrl+Alt+drag moves (left) or resizes (right) a window.
+
+This takes Ctrl+wheel zoom and Ctrl+PageUp/PageDown tab switching away from every application, games included. Like the Ctrl layer, it needs the keyboard attached when the installer runs, and keyd 2.6 or newer.
 
 ## Num Lock
 
@@ -57,13 +74,15 @@ Numpad keys resolve differently depending on Num Lock state: `kp1` with it on, `
 Defaults are hardcoded but overridable:
 
 ```
-MOUSE_ID=046d:4082 KBD_ID=046d:c33f bash <(curl -fsSL .../install.sh)
+MOUSE_IDS="046d:4082 046d:c08b" KBD_ID=046d:c33f bash <(curl -fsSL .../install.sh)
 ```
 
 | Variable | Default | Device |
 | --- | --- | --- |
-| `MOUSE_ID` | `046d:407f` | Logitech G502 |
+| `MOUSE_IDS` | `046d:407f 046d:c08d` | Logitech G502 LIGHTSPEED (receiver, cable) |
 | `KBD_ID` | `046d:c336` | Logitech G213 |
+
+The G502 LIGHTSPEED reports a different ID depending on how it is connected: `407f` through the wireless receiver and `c08d` over the USB cable. Both are listed so the remap keeps working when you plug it in or unplug it. `MOUSE_IDS` is space-separated, so add more if your model differs.
 
 The keyboard is only needed for the Ctrl shift layer. If it is not attached the installer skips that layer and the eight base bindings still work.
 
@@ -96,3 +115,7 @@ sudo systemctl stop keyd
 ```
 
 If a bad config ever leaves the keyboard unusable, the panic sequence is **backspace + escape + enter**, which forces keyd to terminate.
+
+## Shift + numpad in games
+
+By default XKB turns Shift+keypad into navigation keys (Shift+KP1 becomes End, Shift+KP2 becomes Down, and so on), so a game sees Shift+End instead of Shift+Num1. The XKB option `numpad:mac` makes the keypad always send digits, whatever Shift and Num Lock are doing. On KDE: System Settings > Keyboard > Key Bindings > "Numeric keypad layout selection" > "Numeric keypad always enters digits (as in macOS)", then Apply. Editing `~/.config/kxkbrc` by hand saves the option but KWin does not pick it up until you Apply in System Settings or log in again. The trade-off is that the keyboard's own numpad no longer works as arrow keys with Num Lock off.

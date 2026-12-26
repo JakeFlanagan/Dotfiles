@@ -25,8 +25,13 @@ set -euo pipefail
 # --- config ------------------------------------------------------------------
 
 # Override at call time if the hardware differs, e.g.
-#   MOUSE_ID=046d:4082 bash <(curl -fsSL .../install.sh)
-MOUSE_ID="${MOUSE_ID:-046d:407f}"   # Logitech G502
+#   MOUSE_IDS="046d:4082 046d:c08b" bash <(curl -fsSL .../install.sh)
+#
+# The G502 LIGHTSPEED shows up under a different ID depending on how it is
+# connected: 407f through the wireless receiver, c08d over the USB cable.
+# Both go in [ids] so the remap follows the mouse when it is plugged in or
+# unplugged. keyd picks devices up on hotplug, so no restart is needed.
+MOUSE_IDS="${MOUSE_IDS:-046d:407f 046d:c08d}"   # Logitech G502 (wireless, wired)
 KBD_ID="${KBD_ID:-046d:c336}"       # Logitech G213, only used for the Ctrl layer
 
 CONFIG_DIR="/etc/keyd"
@@ -122,16 +127,20 @@ install_keyd
 
 # --- device detection --------------------------------------------------------
 
-if device_present "$MOUSE_ID"; then
-    info "Found mouse ${MOUSE_ID}"
-else
-    warn "Mouse ${MOUSE_ID} not currently attached. Writing config anyway."
-    warn "keyd will pick it up when it is plugged in."
-fi
+IDS=""
+for id in $MOUSE_IDS; do
+    if device_present "$id"; then
+        info "Found mouse ${id}"
+    else
+        info "Mouse ${id} not currently attached, adding it anyway"
+    fi
+    [[ -n $IDS ]] && IDS+=$'\n'
+    IDS+="$id"
+done
+[[ -n $IDS ]] || die "MOUSE_IDS is empty."
 
 # The keyboard is optional. Without it there is no Ctrl shift layer, but the
 # eight base bindings still work.
-IDS="$MOUSE_ID"
 SHIFT_LAYER=1
 if device_present "$KBD_ID"; then
     info "Found keyboard ${KBD_ID}, Ctrl shift layer enabled"
@@ -202,6 +211,53 @@ f21 = kpslash
 f22 = kpcomma
 f23 = kpdot
 f24 = kpequal
+
+# With Ctrl held the wheel sends Up/Down with the same modifiers, so it
+# follows whatever the desktop binds to those arrows. Ctrl+PageUp/PageDown
+# send the Ctrl+wheel that this takes away, so apps can still zoom.
+scrollup = C-up
+scrolldown = C-down
+pageup = C-scrollup
+pagedown = C-scrolldown
+
+[control]
+
+scrollup = C-up
+scrolldown = C-down
+pageup = C-scrollup
+pagedown = C-scrolldown
+
+# Composite layers have to come after the layers they combine.
+[mshift+shift]
+
+scrollup = C-S-up
+scrolldown = C-S-down
+
+[control+shift]
+
+scrollup = C-S-up
+scrolldown = C-S-down
+
+# KWin only accepts Super or Alt alone as its window drag modifier, so
+# Ctrl+Alt and a mouse button is sent as Super and that button.
+[mshift+alt]
+
+scrollup = C-A-up
+scrolldown = C-A-down
+leftmouse = M-leftmouse
+rightmouse = M-rightmouse
+
+[control+alt]
+
+scrollup = C-A-up
+scrolldown = C-A-down
+leftmouse = M-leftmouse
+rightmouse = M-rightmouse
+
+[meta+shift]
+
+scrollup = M-S-up
+scrolldown = M-S-down
 EOF
     fi
 } | sudo tee "$CONFIG" >/dev/null
