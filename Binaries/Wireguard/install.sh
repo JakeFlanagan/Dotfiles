@@ -1,32 +1,16 @@
 #!/usr/bin/env bash
-set -euo pipefail
-
-REPO_URL="https://github.com/JakeFlanagan/Scripts.git"
-REPO_DIR="/tmp/scripts-install"
-
-echo "Cloning repo..."
-git clone --depth=1 "$REPO_URL" "$REPO_DIR"
-
-echo "Installing wg-addclient.sh..."
-mkdir -p /usr/local/bin
-cp "$REPO_DIR/Home Folder/.bin/wg-addclient.sh" /usr/local/bin/wg-addclient.sh
-chmod +x /usr/local/bin/wg-addclient.sh
-
-echo "Cleaning up..."
-rm -rf "$REPO_DIR"
-
-echo "Done. wg-addclient.sh installed to /usr/local/bin/"#!/usr/bin/env bash
 # =============================================================================
-# JakeFlanagan/Scripts, one-shot installer
+# WireGuard helper, one-shot installer
 # Usage:
 #   From within cloned repo:  bash install.sh
-#   One-liner (auto-clones):  bash <(curl -fsSL https://raw.githubusercontent.com/JakeFlanagan/Scripts/main/install.sh)
+#   One-liner (auto-clones):  bash <(curl -fsSL https://raw.githubusercontent.com/JakeFlanagan/Dotfiles/main/Binaries/Wireguard/install.sh)
 # =============================================================================
 
 set -euo pipefail
 
-REPO_URL="https://github.com/JakeFlanagan/Scripts.git"
-REPO_DIR="$HOME/.scripts"
+REPO_URL="https://github.com/JakeFlanagan/Dotfiles.git"
+REPO_DIR="$HOME/Projects/Github/Dotfiles"
+SECTION="Binaries/Wireguard"
 
 # ── Colours ──────────────────────────────────────────────────────────────────
 RED='\033[0;31m'; GREEN='\033[0;32m'; YELLOW='\033[1;33m'
@@ -42,14 +26,14 @@ locate_repo() {
   SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" 2>/dev/null && pwd || echo "")"
 
   if [ -f "$SCRIPT_DIR/install.sh" ] && [ -d "$SCRIPT_DIR/Home Folder" ]; then
-    REPO_DIR="$SCRIPT_DIR"
+    REPO_DIR="${SCRIPT_DIR%/"$SECTION"}"
     info "Running from existing repo at: ${BOLD}$REPO_DIR${RESET}"
   else
     if [ -d "$REPO_DIR/.git" ]; then
       info "Repo already cloned at ${BOLD}$REPO_DIR${RESET}, pulling latest..."
       git -C "$REPO_DIR" pull --ff-only
     else
-      info "Cloning scripts repo to ${BOLD}$REPO_DIR${RESET}..."
+      info "Cloning repo to ${BOLD}$REPO_DIR${RESET}..."
       git clone "$REPO_URL" "$REPO_DIR"
     fi
     success "Repo ready."
@@ -77,7 +61,7 @@ symlink() {
 deploy_scripts() {
   info "Deploying scripts..."
 
-  local HOME_FOLDER="$REPO_DIR/Home Folder"
+  local HOME_FOLDER="$REPO_DIR/$SECTION/Home Folder"
   local linked=0
 
   while IFS= read -r -d '' src; do
@@ -113,7 +97,7 @@ check_path() {
 main() {
   echo ""
   echo -e "${BOLD}╔══════════════════════════════════╗${RESET}"
-  echo -e "${BOLD}║      JakeFlanagan/Scripts        ║${RESET}"
+  echo -e "${BOLD}║        WireGuard helper          ║${RESET}"
   echo -e "${BOLD}╚══════════════════════════════════╝${RESET}"
   echo ""
 

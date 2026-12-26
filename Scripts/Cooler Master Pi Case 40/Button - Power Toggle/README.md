@@ -23,7 +23,9 @@ The power-on behaviour is a hardware feature of GPIO3 on the Pi. No script or co
 ## Install
 
 ```bash
-bash <(curl -s https://raw.githubusercontent.com/JakeFlanagan/Scripts/main/Cooler%20Master%20Pi%20Case%2040/Button%20-%20Power%20Toggle/install.sh)
+git clone https://github.com/JakeFlanagan/Dotfiles.git
+cd "Dotfiles/Scripts/Cooler Master Pi Case 40/Button - Power Toggle"
+sudo bash install.sh
 ```
 
 That's it. The script installs to `/usr/local/bin/power-button.py` and runs as a systemd service on every boot.

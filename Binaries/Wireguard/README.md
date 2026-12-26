@@ -1,3 +1,3 @@
 ```bash
-bash <(curl -fsSL https://github.com/JakeFlanagan/Dotfiles/blob/main/Binaries/Wireguard/install.sh)
+bash <(curl -fsSL https://raw.githubusercontent.com/JakeFlanagan/Dotfiles/main/Binaries/Wireguard/install.sh)
 ```

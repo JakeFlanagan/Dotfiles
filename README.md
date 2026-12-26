@@ -23,10 +23,11 @@ Installers are idempotent and back up anything they overwrite. See the README in
 dotfiles/
 ├── Binaries/   # Standalone scripts and helpers
 ├── Keyd/       # Input remapping, G502 buttons to numpad, via keyd
-└── OMZ/        # Zsh, Oh My Zsh, Powerlevel10k, plugins, custom scripts
+├── OMZ/        # Zsh, Oh My Zsh, Powerlevel10k, plugins, custom scripts
+└── Scripts/    # Odds and ends: Pi case power button, MKV tool, Proton Mail clean-up
 ```
 
-Sections are added as needed. Each lives in its own folder with its own installer and README.
+Sections are added as needed, each in its own folder. The [Scripts](Scripts/) are separate little tools that you run by hand.
 
 ---
 
