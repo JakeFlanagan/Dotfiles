@@ -1,0 +1,46 @@
+async function sleep(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+async function deleteAllSpamEntries() {
+  let deleted = 0;
+
+  while (true) {
+    // Find all tables, exclude the one with the "Filters" caption
+    const tables = [...document.querySelectorAll('table.simple-table')]
+      .filter(t => !t.querySelector('caption'));
+
+    if (tables.length === 0) {
+      console.log('Could not find the spam list table.');
+      break;
+    }
+
+    const editBtns = tables[0].querySelectorAll('[data-testid="dropdown-button"]');
+
+    if (editBtns.length === 0) {
+      console.log(`Done! Deleted ${deleted} entries.`);
+      break;
+    }
+
+    console.log(`${editBtns.length} remaining...`);
+
+    editBtns[0].click();
+    await sleep(700);
+
+    const deleteBtn = [...document.querySelectorAll('.dropdown-item-button')]
+      .find(el => el.textContent.trim() === 'Delete');
+
+    if (!deleteBtn) {
+      console.warn('Could not find Delete button. Stopping.');
+      break;
+    }
+
+    deleteBtn.click();
+    deleted++;
+    console.log(`Deleted ${deleted}`);
+
+    await sleep(2000);
+  }
+}
+
+deleteAllSpamEntries();

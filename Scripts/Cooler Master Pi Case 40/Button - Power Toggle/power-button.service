@@ -1,0 +1,11 @@
+[Unit]
+Description=Pi Case 40 Power Button Handler
+After=multi-user.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 /usr/local/bin/power-button.py
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
