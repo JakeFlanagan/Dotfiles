@@ -10,6 +10,9 @@ fi
 #export PATH="$HOME/.bin:$PATH"
 export PATH=$HOME/bin:$HOME/.local/bin:$HOME/.bin:/usr/local/bin:$PATH
 
+# Flutter SDK
+export PATH="$HOME/Projects/Environments/flutter/bin:$PATH"
+
 # Path to your Oh My Zsh installation.
 export ZSH="$HOME/.oh-my-zsh"
 
@@ -120,3 +123,6 @@ export EDITOR=nano
 
 export NPM_CONFIG_PREFIX=~/.npm-global
 export PATH=~/.npm-global/bin:$PATH
+
+# Unity CLI
+case ":${PATH}:" in *:"$HOME/.local/bin":*) ;; *) export PATH="$HOME/.local/bin:$PATH" ;; esac
