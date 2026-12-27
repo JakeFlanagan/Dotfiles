@@ -126,3 +126,6 @@ export PATH=~/.npm-global/bin:$PATH
 
 # Unity CLI
 case ":${PATH}:" in *:"$HOME/.local/bin":*) ;; *) export PATH="$HOME/.local/bin:$PATH" ;; esac
+
+# Obscura headless browser, stealth on by default
+alias obscura='obscura --stealth'
